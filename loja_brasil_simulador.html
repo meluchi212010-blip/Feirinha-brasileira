@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja Brasil | Simulador de compra</title>
+<style>
+  :root { --green:#087b58; --dark:#075b45; --pale:#e9f7f0; --ink:#18352c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, sans-serif; background:#f3f6f4; color:var(--ink); }
+  header { background:var(--dark); color:white; padding:25px 20px; }
+  header .wrap, main { max-width:520px; margin:auto; }
+  .brand { font-size:25px; font-weight:800; letter-spacing:.2px; }
+  .sub { margin-top:5px; color:#cce9dc; font-size:12px; letter-spacing:1.2px; }
+  main { padding:24px 16px 40px; }
+  .card { background:white; border-radius:18px; padding:23px; box-shadow:0 8px 28px #153d2b12; }
+  h1 { margin:0 0 7px; font-size:25px; color:var(--green); }
+  .intro { margin:0 0 22px; color:#61756c; line-height:1.5; font-size:14px; }
+  label { display:block; font-size:13px; font-weight:700; margin:16px 0 7px; }
+  input { width:100%; padding:14px; border:1px solid #d5e1da; border-radius:10px; font-size:16px; outline:none; }
+  input:focus { border-color:var(--green); box-shadow:0 0 0 3px #087b5818; }
+  button { width:100%; border:0; border-radius:11px; padding:15px; margin-top:21px; background:var(--green); color:white; font-size:16px; font-weight:700; cursor:pointer; }
+  button:hover { background:var(--dark); }
+  .notice { margin-top:17px; padding:11px 12px; background:var(--pale); border-radius:9px; color:#32634e; font-size:12px; line-height:1.45; }
+  .result { display:none; text-align:center; }
+  .check { width:66px; height:66px; margin:0 auto 14px; border-radius:50%; display:grid; place-items:center; background:#e4f6eb; color:var(--green); font-size:36px; font-weight:bold; }
+  .result h2 { color:var(--green); margin:0 0 8px; }
+  .receipt { margin:20px 0 4px; padding:15px; background:#f5f8f6; border-radius:12px; text-align:left; font-size:14px; line-height:1.8; }
+  .receipt strong { float:right; }
+  .fake-tag { display:inline-block; background:#fff0d7; color:#81551a; padding:6px 9px; border-radius:20px; font-size:11px; font-weight:700; margin-top:13px; }
+  .back { background:#e9f1ed; color:var(--dark); }
+  footer { text-align:center; color:#84948c; font-size:11px; margin-top:18px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">🇧🇷 Loja Brasil</div>
+    <div class="sub">SISTEMA DE COMPRAS • DEMONSTRAÇÃO</div>
+  </div>
+</header>
+<main>
+  <section class="card" id="formCard">
+    <h1>Nova compra</h1>
+    <p class="intro">Informe os dados do produto para registrar sua compra de demonstração.</p>
+    <form id="purchaseForm">
+      <label for="product">Nome do produto</label>
+      <input id="product" name="product" placeholder="Ex.: Havaianas" maxlength="60" required>
+      <label for="quantity">Quantidade</label>
+      <input id="quantity" name="quantity" type="number" min="1" max="999" step="1" placeholder="Ex.: 2" required>
+      <label for="price">Valor unitário (R$)</label>
+      <input id="price" name="price" type="number" min="0.01" max="999999" step="0.01" placeholder="Ex.: 35,00" required>
+      <button type="submit">Confirmar compra</button>
+    </form>
+    <div class="notice">🔒 Esta página é apenas uma simulação escolar. Não solicita dados pessoais, não conecta ao Pix e não realiza cobranças reais.</div>
+  </section>
+
+  <section class="card result" id="resultCard" aria-live="polite">
+    <div class="check">✓</div>
+    <h2>Compra registrada!</h2>
+    <p>Simulação concluída com sucesso.</p>
+    <div class="receipt">
+      Produto <strong id="rProduct"></strong><br>
+      Quantidade <strong id="rQuantity"></strong><br>
+      Valor unitário <strong id="rPrice"></strong><br>
+      <hr style="border:0;border-top:1px solid #dce6df">
+      Total simulado <strong id="rTotal"></strong>
+    </div>
+    <div class="fake-tag">PAGAMENTO FICTÍCIO • NÃO É UM COMPROVANTE PIX</div>
+    <button class="back" id="again" type="button">Fazer outra compra</button>
+  </section>
+  <footer>Loja Brasil · Projeto demonstrativo</footer>
+</main>
+<script>
+const form = document.getElementById('purchaseForm');
+const formCard = document.getElementById('formCard');
+const resultCard = document.getElementById('resultCard');
+const brl = value => new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'}).format(value);
+
+form.addEventListener('submit', function(event) {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const product = document.getElementById('product').value.trim();
+  const quantity = Number(document.getElementById('quantity').value);
+  const price = Number(document.getElementById('price').value);
+  if (!product || !Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(price) || price <= 0) return;
+
+  document.getElementById('rProduct').textContent = product;
+  document.getElementById('rQuantity').textContent = quantity;
+  document.getElementById('rPrice').textContent = brl(price);
+  document.getElementById('rTotal').textContent = brl(quantity * price);
+  formCard.style.display = 'none';
+  resultCard.style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.getElementById('again').addEventListener('click', () => {
+  form.reset();
+  resultCard.style.display = 'none';
+  formCard.style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+</body>
+</html>
